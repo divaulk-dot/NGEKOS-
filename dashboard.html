@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Pemilik - ngekos?</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        .dashboard-layout { display: flex; min-height: 100vh; background: #F8FAFC; }
+        .sidebar { width: 250px; background: #0F172A; color: white; padding: 20px; }
+        .sidebar a { display: block; color: #94A3B8; padding: 12px 20px; text-decoration: none; border-radius: 8px; margin-bottom: 5px; font-weight: 600; }
+        .sidebar a.active, .sidebar a:hover { background: rgba(255,255,255,0.1); color: white; }
+        .main-content { flex: 1; padding: 40px; }
+        .stat-card { background: white; padding: 20px; border-radius: 12px; border: 1px solid #E2E8F0; margin-bottom: 20px;}
+        table { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; margin-top: 20px;}
+        th, td { padding: 15px; text-align: left; border-bottom: 1px solid #E2E8F0; }
+        th { background: #0F172A; color: white; }
+        .btn-edit { background: #F59E0B; color: white; padding: 6px 12px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;}
+    </style>
+</head>
+<body>
+    <script>
+        // Cek Login: hanya pemilik kos
+        const sesi = JSON.parse(localStorage.getItem('ngekos_user'));
+        if (!sesi || sesi.role !== 'owner') window.location.replace('login.html');
+    </script>
+    <div class="dashboard-layout">
+        <aside class="sidebar">
+            <h2 style="font-size: 24px; margin-bottom: 30px;"><i class="fa-solid fa-house-chimney"></i> ngekos?</h2>
+            <a href="#" class="active"><i class="fa-solid fa-house"></i> Kos Saya</a>
+            <a href="#"><i class="fa-solid fa-bed"></i> Kamar & Stok</a>
+            <a href="#"><i class="fa-solid fa-calendar-check"></i> Booking Masuk</a>
+            <a href="#"><i class="fa-solid fa-flag"></i> Laporan</a>
+            <a href="#" onclick="localStorage.removeItem('ngekos_user'); window.location.href='index.html'; return false;" style="color: #EF4444; margin-top: 50px;"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+        </aside>
+
+        <main class="main-content">
+            <h1 style="font-size: 28px; font-weight: 800; margin-bottom: 10px;">Dashboard Pemilik</h1>
+            <p style="color: #64748B; margin-bottom: 30px;">Kelola data kos dan stok kamar Anda.</p>
+
+            <div class="stat-card">
+                <h3 style="margin-bottom: 15px;">Daftar Kamar & Stok</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tipe Kamar</th>
+                            <th>Stok Tersedia</th>
+                            <th>Terakhir Diperbarui</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Kamar Standar AC</td>
+                            <td>5</td>
+                            <td>Hari ini, 10:00 WIB</td>
+                            <td><button class="btn-edit">Ubah Stok</button></td>
+                        </tr>
+                        <tr>
+                            <td>Kamar Mandi Dalam</td>
+                            <td>2</td>
+                            <td>Hari ini, 09:30 WIB</td>
+                            <td><button class="btn-edit">Ubah Stok</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Form Tambah Kos (Sesuai permintaan sebelumnya) -->
+            <div class="stat-card" style="margin-top: 30px;">
+                <h3 style="margin-bottom: 15px;">Tambah Kos Baru</h3>
+                <form id="form-tambah-kos" style="display: grid; gap: 10px;">
+                    <input type="text" id="add-nama" placeholder="Nama Kos" required style="padding: 10px; border: 1px solid #ccc; border-radius: 6px;">
+                    <input type="text" id="add-lokasi" placeholder="Lokasi (Reuleut/Bukit Indah)" required style="padding: 10px; border: 1px solid #ccc; border-radius: 6px;">
+                    <input type="number" id="add-harga" placeholder="Harga per Semester" required style="padding: 10px; border: 1px solid #ccc; border-radius: 6px;">
+                    <input type="text" id="add-fasilitas" placeholder="Fasilitas (AC, WiFi, Kasur)" required style="padding: 10px; border: 1px solid #ccc; border-radius: 6px;">
+                    <input type="text" id="add-wa" placeholder="Nomor WA (628xxx)" required style="padding: 10px; border: 1px solid #ccc; border-radius: 6px;">
+                    <button type="submit" style="background: #2563EB; color: white; padding: 12px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;">Simpan Kos</button>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        // Ubah Stok
+        const stok = JSON.parse(localStorage.getItem('ngekos_stok')) || {};
+        document.querySelectorAll('.btn-edit').forEach(btn => {
+            const sel = btn.closest('tr').children;
+            const tipe = sel[0].textContent;
+            const tampil = () => { sel[1].textContent = stok[tipe].jumlah; sel[2].textContent = stok[tipe].waktu; };
+            if (stok[tipe]) tampil();
+            btn.addEventListener('click', () => {
+                const input = prompt('Stok baru untuk ' + tipe + ':', sel[1].textContent);
+                if (input === null) return;
+                if (!/^\d+$/.test(input.trim())) return alert('Masukkan angka 0 atau lebih.');
+                stok[tipe] = { jumlah: Number(input), waktu: new Date().toLocaleString('id-ID') };
+                localStorage.setItem('ngekos_stok', JSON.stringify(stok));
+                tampil();
+            });
+        });
+
+        // Simpan Kos Baru
+        document.getElementById('form-tambah-kos').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const nilai = id => document.getElementById(id).value.trim();
+            const harga = Number(nilai('add-harga'));
+            if (harga <= 0) return alert('Harga harus lebih dari 0.');
+            const data = getDataKos();
+            data.push({ id: Date.now(), nama: nilai('add-nama'), lokasi: nilai('add-lokasi'), harga: harga, rating: 'Baru', tipe: 'Campur', gambar: '', wa: nilai('add-wa'), fasilitas: nilai('add-fasilitas') });
+            localStorage.setItem('ngekos_data', JSON.stringify(data));
+            this.reset();
+            alert('Kos berhasil disimpan dan sudah tampil di beranda.');
+        });
+    </script>
+</body>
+</html>
